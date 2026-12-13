@@ -1,5 +1,5 @@
 // Shared-password gate for the whole site.
-// Set SITE_PASSWORD (and optionally SESSION_SECRET) as encrypted variables in the Pages project settings.
+// Cloudflare Worker with static assets. Set SITE_PASSWORD (and optionally SESSION_SECRET) as secrets in the Worker's settings.
 const COOKIE = "fam_session";
 const MAX_AGE = 60 * 60 * 24 * 180; // 180 days
 
@@ -26,8 +26,7 @@ button{margin-top:14px;width:100%;padding:11px;font:600 1rem sans-serif;backgrou
 ${wrong ? '<p class="err">That password is not correct.</p>' : ""}<button type="submit">Open the site</button></form></body></html>`;
 }
 
-export async function onRequest(context) {
-  const { request, env, next } = context;
+export default { async fetch(request, env) {
   const password = env.SITE_PASSWORD;
   const siteName = env.SITE_NAME || "Family history";
   const html = (body, status) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
@@ -47,10 +46,10 @@ export async function onRequest(context) {
   const cookie = request.headers.get("cookie") || "";
   const m = cookie.match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([a-f0-9]+)"));
   if (m && same(m[1], token)) {
-    const res = await next();
+    const res = await env.ASSETS.fetch(request);
     const out = new Response(res.body, res);
     out.headers.set("x-robots-tag", "noindex, nofollow");
     return out;
   }
   return html(page(siteName, false), 401);
-}
+} };

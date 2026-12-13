@@ -1,0 +1,11 @@
+{
+  "name": "kresser-mosson",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": { "SITE_NAME": "The Kresser & Mosson Atlas" },
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}
