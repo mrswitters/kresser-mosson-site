@@ -41,7 +41,8 @@ export default { async fetch(request, env) {
     const form = await request.formData();
     const given = String(form.get("password") || "").trim();
     if (same(await hmac(secret, given), await hmac(secret, password))) {
-      return new Response(null, { status: 303, headers: { location: "/__check", "cache-control": "no-store", "set-cookie": `${COOKIE}=${token}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax` } });
+      // A normal page, not a redirect: some phone browsers drop a cookie that arrives on a redirect.
+      return new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/__check"><title>${siteName}</title></head><body style="font-family:Georgia,serif;background:#ecf0ea;padding:2em"><p>Opening the site… <a href="/__check">Continue</a></p><script>location.replace("/__check")</script></body></html>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "set-cookie": `${COOKIE}=${token}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax` } });
     }
     return html(page(siteName, true), 401);
   }
